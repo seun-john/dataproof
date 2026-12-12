@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- CSV files saved by Excel on Windows (Windows-1252) are read instead of stopping the run; `;`- and tab-separated files are detected.
+- Filter values, groups and periods compare as numbers when both sides are numbers, so SPSS's `1.00` matches `1`.
+- A comma that may be a decimal point is refused with the line number instead of being dropped (`12,5` was read as 125); `"decimal": ","` reads decimal commas.
+- `count` on a CSV column counts text cells, so category n's can be checked.
+- A `share` filter that matches no rows is an `ERROR` unless the reported value is 0.
+- `reported` accepts a trailing `%`; a malformed check's error names the check number and label.
+- New: `sd`, `iqr`, `missing_values`, `chi2` (chi-square, p, df, Cramér's V, Yates), `n_pct` and `frequency` checks.
+- The HTML report lists each check's label, reported and recalculated values and difference.
+- A CSV the csv module cannot parse (for example an over-long field) is an `ERROR` on that check instead of a crash.
+- CI runs with a read-only token.
+
 `csv` operations `welch_t` and `welch_p`: Welch's t statistic and its p-value (two-sided, or one-sided with `tails: 1`) for two groups of a column, using only the standard library. Tested against the closed forms for 1 and 2 degrees of freedom and published table values.
 A `trend` check type: tests that totals over ordered periods are rising, falling, or peak or trough at a named period, and shows the totals.
 Limits section no longer says t-tests cannot be checked.
