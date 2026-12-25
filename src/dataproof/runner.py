@@ -36,10 +36,24 @@ class Command:
 
 def render_html(result: dict[str, Any]) -> str:
     title = html.escape(str(result["tool"]))
-    rows = "".join(
-        f"<tr><td>{html.escape(str(f['status']))}</td><td>{html.escape(str(f['message']))}</td></tr>"
-        for f in result["findings"]
-    )
+
+    def cell(value: Any) -> str:
+        if value is None:
+            return ""
+        if isinstance(value, float):
+            value = f"{value:.6g}"
+        return html.escape(str(value))
+
+    def row(f: dict[str, Any]) -> str:
+        ev = f.get("evidence") or {}
+        expected = ev.get("expected_rounded", ev.get("expected"))
+        return (
+            f"<tr><td>{cell(f['status'])}</td><td>{cell(ev.get('label') or ev.get('type'))}</td>"
+            f"<td>{cell(ev.get('reported'))}</td><td>{cell(expected)}</td>"
+            f"<td>{cell(ev.get('difference'))}</td><td>{cell(f['message'])}</td></tr>"
+        )
+
+    rows = "".join(row(f) for f in result["findings"])
     payload = html.escape(json.dumps(result, indent=2, ensure_ascii=False, allow_nan=False))
     cov = result.get("coverage")
     coverage_line = f"<p>{html.escape(describe_coverage(cov))}</p>" if cov else ""
@@ -56,7 +70,8 @@ def render_html(result: dict[str, Any]) -> str:
         f"<title>{title} report</title><style>{style}</style>"
         f"<h1>{title}</h1><small>DataProof {html.escape(VERSION)}</small>"
         f"{coverage_line}"
-        f"<table><tr><th>Status</th><th>Observation</th></tr>{rows}</table>"
+        "<table><tr><th>Status</th><th>Check</th><th>Reported</th><th>Recalculated</th>"
+        f"<th>Difference</th><th>Observation</th></tr>{rows}</table>"
         f"<h2>Evidence and scope</h2><pre>{payload}</pre></html>"
     )
 
